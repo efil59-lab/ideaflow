@@ -129,11 +129,14 @@ export default async function handler(req, res) {
     // ── Nightly digest at 20:00 Israel time ──────────────────────────────────
     // "You have N unassigned ideas in your inbox" — once per day per user,
     // deduped via /digests/{uid} so overlapping cron calls can't double-send.
+    // OFF since 30.11.2026: the inbox tab is retired (notes are the capture
+    // surface), so the digest nagged about ideas nobody could see. Flip to re-enable.
+    const DIGEST_ON = false;
     let digests = 0;
     const ilTime = new Intl.DateTimeFormat("en-GB", {
       timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit", hour12: false,
     }).format(new Date());
-    if (ilTime === "20:00") {
+    if (DIGEST_ON && ilTime === "20:00") {
       const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date());
       const subsAll = await db.collection("pushSubs").get();
       const subsByUid = {};
